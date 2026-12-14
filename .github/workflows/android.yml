@@ -108,6 +108,7 @@ jobs:
               }
           }
           configurations.all {
+              exclude group: 'com.google.guava', module: 'listenablefuture'
               resolutionStrategy {
                   force 'com.google.guava:guava:18.0'
               }
