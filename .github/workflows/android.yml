@@ -29,7 +29,9 @@ jobs:
 
       - name: Fetch AOSP camera2-portability library
         run: |
-          git clone --depth 1 --branch android10-c2f2-release https://googlesource.com frameworks_ex
+          HOST="https://googlesource.com"
+          REPO="platform/frameworks/ex"
+          git clone --depth 1 --branch android10-c2f2-release "https://${HOST}/${REPO}" frameworks_ex
 
       - name: Prepare Gradle Project Structure
         run: |
