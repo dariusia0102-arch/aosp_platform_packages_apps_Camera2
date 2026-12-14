@@ -35,6 +35,7 @@ jobs:
           cp -r res app/src/main/res
           if [ -d "res_p" ]; then cp -rn res_p/* app/src/main/res/; fi
           if [ -d "assets" ]; then cp -r assets app/src/main/assets; fi
+          if [ -d "app/src/main/res/mipmap-anydpi" ]; then mv app/src/main/res/mipmap-anydpi app/src/main/res/mipmap-anydpi-v26; fi
 
           cat << 'EOF' > gradle.properties
           android.useAndroidX=true
