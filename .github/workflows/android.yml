@@ -27,11 +27,19 @@ jobs:
         with:
           gradle-version: '7.6.1'
 
+      - name: Fetch AOSP camera2-portability library
+        run: |
+          git clone --depth 1 --branch android10-c2f2-release https://googlesource.com frameworks_ex
+
       - name: Prepare Gradle Project Structure
         run: |
-          mkdir -p app/src/main
+          mkdir -p app/src/main/java
           cp AndroidManifest.xml app/src/main/
-          cp -r src app/src/main/java
+          cp -rn src/* app/src/main/java/
+          if [ -d "src_pd" ]; then cp -rn src_pd/* app/src/main/java/; fi
+          if [ -d "src_pd_gcam" ]; then cp -rn src_pd_gcam/* app/src/main/java/; fi
+          if [ -d "frameworks_ex/camera2/portability/src" ]; then cp -rn frameworks_ex/camera2/portability/src/* app/src/main/java/; fi
+
           cp -r res app/src/main/res
           if [ -d "res_p" ]; then cp -rn res_p/* app/src/main/res/; fi
           if [ -d "assets" ]; then cp -r assets app/src/main/assets; fi
@@ -94,6 +102,7 @@ jobs:
               implementation 'com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:3.1.2'
               implementation 'com.google.guava:guava:31.1-android'
               implementation 'com.adobe.xmp:xmpcore:6.1.10'
+              implementation 'androidx.exifinterface:exifinterface:1.3.6'
           }
           EOF
 
