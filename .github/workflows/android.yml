@@ -37,6 +37,8 @@ jobs:
           cp -r froyo_camera/res app/src/main/res
           if [ -d "froyo_camera/assets" ]; then cp -r froyo_camera/assets app/src/main/assets; fi
 
+          find app/src/main/res -type f -name "*.xml" -exec sed -i 's|apk/res/com.android.camera|apk/res-auto|g' {} +
+
           cat << 'EOF' > settings.gradle
           include ':app'
           EOF
