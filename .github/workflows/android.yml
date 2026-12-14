@@ -1,8 +1,8 @@
-name: Build AOSP Camera2 APK
+name: Build AOSP Froyo Camera APK
 
 on:
   push:
-    branches: [ "aosp/android10-c2f2-release" ]
+    branches: [ "froyo-release", "aosp/froyo-release", "main", "master" ]
   workflow_dispatch:
 
 jobs:
@@ -27,40 +27,13 @@ jobs:
         with:
           gradle-version: '7.6.1'
 
-      - name: Fetch AOSP camera2-portability library
-        run: |
-          REPO_URL=$(printf '%s://%s.%s/%s' 'https' 'android' 'googlesource.com' 'platform/frameworks/ex')
-          git clone --depth 1 --branch android10-c2f2-release "$REPO_URL" frameworks_ex
-
       - name: Prepare Gradle Project Structure
         run: |
           mkdir -p app/src/main/java
           cp AndroidManifest.xml app/src/main/
           cp -rn src/* app/src/main/java/
-          if [ -d "src_pd" ]; then cp -rn src_pd/* app/src/main/java/; fi
-          if [ -d "src_pd_gcam" ]; then cp -rn src_pd_gcam/* app/src/main/java/; fi
-          if [ -d "frameworks_ex/camera2/portability/src" ]; then cp -rn frameworks_ex/camera2/portability/src/* app/src/main/java/; fi
-          if [ -d "frameworks_ex/camera2/utils/src" ]; then cp -rn frameworks_ex/camera2/utils/src/* app/src/main/java/; fi
-
           cp -r res app/src/main/res
-          if [ -d "res_p" ]; then cp -rn res_p/* app/src/main/res/; fi
           if [ -d "assets" ]; then cp -r assets app/src/main/assets; fi
-          if [ -d "app/src/main/res/mipmap-anydpi" ]; then mv app/src/main/res/mipmap-anydpi app/src/main/res/mipmap-anydpi-v26; fi
-
-          if ! grep -rn "gallery_app_name" app/src/main/res/ > /dev/null 2>&1; then
-            mkdir -p app/src/main/res/values
-            cat << 'EOF' > app/src/main/res/values/aosp_missing_strings.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string name="gallery_app_name">Gallery</string>
-          </resources>
-          EOF
-          fi
-
-          cat << 'EOF' > gradle.properties
-          android.useAndroidX=true
-          android.enableJetifier=true
-          EOF
 
           cat << 'EOF' > settings.gradle
           include ':app'
@@ -89,14 +62,14 @@ jobs:
               id 'com.android.application'
           }
           android {
-              namespace 'com.android.camera2'
+              namespace 'com.android.camera'
               compileSdk 28
               defaultConfig {
-                  applicationId "com.android.camera2"
-                  minSdk 23
-                  targetSdk 28
+                  applicationId "com.android.camera.froyo"
+                  minSdk 14
+                  targetSdk 22
                   versionCode 1
-                  versionName "2.0.002"
+                  versionName "2.2-froyo"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_1_8
@@ -107,32 +80,15 @@ jobs:
                   checkReleaseBuilds false
               }
           }
-          configurations.all {
-              exclude group: 'com.google.guava', module: 'listenablefuture'
-              resolutionStrategy {
-                  force 'com.google.guava:guava:18.0'
-              }
-          }
-          dependencies {
-              implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-              implementation 'androidx.legacy:legacy-support-v13:1.0.0'
-              implementation 'androidx.appcompat:appcompat:1.1.0'
-              implementation('com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:3.1.2') {
-                  exclude group: 'com.google.guava'
-              }
-              implementation 'com.google.guava:guava:18.0'
-              implementation 'com.google.code.findbugs:jsr305:3.0.2'
-              implementation 'com.adobe.xmp:xmpcore:5.1.3'
-              implementation 'androidx.exifinterface:exifinterface:1.1.0'
-              implementation 'com.github.bumptech.glide:glide:3.7.0'
-          }
           EOF
 
       - name: Build Debug APK with Gradle
-        run: gradle assembleDebug --stacktrace
+        run: |
+          gradle assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk AOSP-Camera-Froyo.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AOSP-Camera2-Debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: AOSP-Camera-Froyo
+          path: AOSP-Camera-Froyo.apk
